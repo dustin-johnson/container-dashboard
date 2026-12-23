@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23257de0' d='M1 3h14v3H1zm0 4h14v3H1zm0 4h14v3H1z'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<p id="error" role="alert"></p>
+
+<main id="list">
+  <header>
+    <h1>Containers</h1>
+    <span id="summary"></span>
+    <label><input type="checkbox" id="labels"> Expand labels</label>
+  </header>
+  <table>
+    <thead>
+      <tr><th>Container</th><th>State</th><th>Uptime</th><th>Health</th><th>Labels</th><th></th></tr>
+    </thead>
+    <tbody id="containers"></tbody>
+  </table>
+</main>
+
+<main id="logs" hidden>
+  <header>
+    <a href="#">← Containers</a>
+    <h1 id="name"></h1>
+    <label>Lines <input type="number" id="tail" min="1" max="10000" required></label>
+    <label><input type="checkbox" id="timestamps"> Timestamps</label>
+    <label><input type="checkbox" id="follow"> Auto-update</label>
+    <button id="refresh">Refresh</button>
+    <button id="restart">Restart</button>
+  </header>
+  <div id="output" tabindex="0"></div>
+</main>
+</body>
+</html>

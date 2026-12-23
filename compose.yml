@@ -1,0 +1,43 @@
+services:
+  container-dashboard:
+    image: ghcr.io/dustin-johnson/container-dashboard:latest
+    container_name: container-dashboard
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - all
+    pids_limit: 100
+    environment:
+      DOCKER_HOST: tcp://container-dashboard-socketproxy:2375
+    ports:
+      - 127.0.0.1:8080:8080
+    depends_on:
+      - socketproxy
+    networks:
+      - default
+      - docker_socket
+
+  socketproxy:
+    image: ghcr.io/wollomatic/socket-proxy:1
+    container_name: container-dashboard-socketproxy
+    restart: unless-stopped
+    user: "65534:${DOCKER_GID:-999}" # stat -c %g /var/run/docker.sock
+    read_only: true
+    cap_drop:
+      - all
+    pids_limit: 100
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=container-dashboard
+      - -allowGET=/_ping
+      - -allowGET=/v1\.44/containers/json
+      - -allowGET=/v1\.44/containers/[\w.-]+/logs
+      - -allowPOST=/v1\.44/containers/[\w.-]+/restart
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker_socket
+
+networks:
+  docker_socket:
+    internal: true

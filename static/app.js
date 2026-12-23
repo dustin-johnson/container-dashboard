@@ -5,8 +5,8 @@ const el = (tag, props, ...children) => {
   return node;
 };
 
-const settings = { tail: 200, timestamps: false, follow: true, followList: true, ...JSON.parse(localStorage.getItem('settings')) };
-const toggles = ['timestamps', 'follow', 'followList'];
+const settings = { tail: 200, timestamps: false, wrap: true, follow: true, followList: true, ...JSON.parse(localStorage.getItem('settings')) };
+const toggles = ['timestamps', 'wrap', 'follow', 'followList'];
 const busy = new Map(); // container name to the action under way
 const current = () => decodeURIComponent(location.hash.slice(1));
 
@@ -151,6 +151,7 @@ function apply() {
   $('tail').value = settings.tail;
   for (const key of toggles) $(key).ariaPressed = settings[key];
   $('output').classList.toggle('timestamps', settings.timestamps);
+  $('output').classList.toggle('nowrap', !settings.wrap);
   if (pinned) $('output').scrollTop = $('output').scrollHeight;
 }
 

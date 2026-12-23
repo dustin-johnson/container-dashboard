@@ -48,6 +48,7 @@ td .icon[aria-busy=true] svg { animation: spin 1s linear infinite; }
 .bad { color: var(--bad); font-weight: 600; }
 
 #output { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/17px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#output.nowrap { white-space: pre; }
 #output:empty::before { content: "No log output"; color: var(--muted); }
 #output div { min-height: 17px; }
 #output time { display: none; color: var(--muted); }

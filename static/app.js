@@ -109,7 +109,7 @@ function row(c) {
     el('td', { className: up ? '' : 'none' }, up ? c.status.replace(/^Up | \(Paused\)$/g, '') : '—'),
     el('td', { className: healthClass }, c.health || '—'),
     el('td', {}, labels(c)),
-    el('td', {}, actions));
+    el('td', {}, ...actions.children));
 }
 
 function labels(c) {

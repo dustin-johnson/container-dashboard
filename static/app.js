@@ -14,8 +14,7 @@ let run = 0;
 let timer;
 let listText = '';
 let lines = [];
-let anchor = null; // topmost visible log line and its position, or null to follow the newest line
-let settled = 0; // log scroll position after the last render
+let pinned = true; // near the newest line, so keep following it
 
 async function api(path, options) {
   const response = await fetch(`api/containers${path}`, { redirect: 'manual', ...options });
@@ -51,8 +50,7 @@ function show() {
   document.title = name || 'Containers';
   $('output').replaceChildren();
   lines = [];
-  anchor = null;
-  settled = 0;
+  pinned = true;
   listText = '';
   refresh();
 }
@@ -83,24 +81,9 @@ function renderList(text) {
   const containers = JSON.parse(text).sort((a, b) => isProblem(b) - isProblem(a) || a.name.localeCompare(b.name));
   const up = containers.filter(isUp).length;
   const problems = containers.filter(isProblem).length;
+  $('summary').textContent = `${up} of ${containers.length} up` + (problems ? `, ${problems} with problems` : '');
   document.title = problems ? `(${problems}) Containers` : 'Containers';
-  keepRowsStill(() => {
-    $('summary').textContent = `${up} of ${containers.length} up` + (problems ? `, ${problems} with problems` : '');
-    $('containers').replaceChildren(...containers.map(row));
-  });
-}
-
-function keepRowsStill(update) {
-  const list = $('list');
-  const view = list.getBoundingClientRect();
-  const visible = [...$('containers').children]
-    .map((tr) => ({ id: tr.id, box: tr.getBoundingClientRect() }))
-    .filter(({ box }) => box.bottom > view.top && box.top < view.bottom);
-  update();
-  if (list.scrollTop === 0) return;
-  const shifts = visible.filter(({ id }) => $(id)).map(({ id, box }) => $(id).getBoundingClientRect().top - box.top);
-  const shift = shifts.sort((a, b) => a - b)[shifts.length >> 1] ?? 0;
-  if (Math.abs(shift) >= 1) list.scrollTop += shift;
+  $('containers').replaceChildren(...containers.map(row));
 }
 
 function row(c) {
@@ -114,7 +97,7 @@ function row(c) {
   restartButton.ariaLabel = `Restart ${c.name}`;
   restartButton.disabled = restarting.has(c.name);
   restartButton.addEventListener('click', () => restart(c.name));
-  return el('tr', { id: `row-${c.name}` },
+  return el('tr', {},
     el('td', {}, el('div', { className: 'name' }, c.name), el('div', { className: 'image' }, c.image)),
     el('td', { className: stateClass }, up ? c.state : c.status),
     el('td', { className: up ? '' : 'none' }, up ? c.status.replace(/^Up | \(Paused\)$/g, '') : '—'),
@@ -132,7 +115,6 @@ function labels(c) {
 }
 
 function renderLogs(text) {
-  savePlace();
   const output = $('output');
   const next = text.split('\n');
   if (next.at(-1) === '') next.pop();
@@ -143,42 +125,8 @@ function renderLogs(text) {
   for (let i = lines.length - keep; i > 0; i--) output.firstChild.remove();
   output.append(...next.slice(keep).map(logLine));
   lines = next;
-  restorePlace();
-}
 
-const lineTop = (index) => $('output').children[index].getBoundingClientRect().top - $('output').getBoundingClientRect().top;
-
-function savePlace() {
-  const output = $('output');
-  if (output.scrollTop === settled) return;
-  settled = output.scrollTop;
-  anchor = output.scrollHeight - output.clientHeight - settled < 2 ? null : topLine();
-}
-
-function topLine() {
-  let low = 0;
-  let high = lines.length - 1;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (lineTop(middle + 1) > 0) high = middle;
-    else low = middle + 1;
-  }
-  return { line: lines[low], top: lineTop(low) };
-}
-
-function restorePlace() {
-  const output = $('output');
-  const index = anchor ? lines.indexOf(anchor.line) : -1;
-  if (!anchor) {
-    output.scrollTop = output.scrollHeight;
-  } else if (index >= 0) {
-    const shift = lineTop(index) - anchor.top;
-    if (Math.abs(shift) >= 1) output.scrollTop += shift;
-  } else {
-    output.scrollTop = 0;
-    anchor = lines.length ? topLine() : null;
-  }
-  settled = output.scrollTop;
+  if (pinned) output.scrollTop = output.scrollHeight;
 }
 
 function parseLine(line) {
@@ -219,7 +167,8 @@ apply();
 $('tail').addEventListener('change', () => change('tail', Number($('tail').value)));
 for (const key of toggles) $(key).addEventListener('click', () => change(key, !settings[key]));
 $('download').addEventListener('click', download);
-$('output').addEventListener('scroll', savePlace);
-new ResizeObserver(restorePlace).observe($('output'));
+$('output').addEventListener('scroll', ({ target }) => {
+  pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 50;
+});
 addEventListener('hashchange', show);
 show();

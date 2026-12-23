@@ -5,7 +5,8 @@ const el = (tag, props, ...children) => {
   return node;
 };
 
-const settings = { tail: 200, timestamps: false, follow: true, ...JSON.parse(localStorage.getItem('settings')) };
+const settings = { tail: 200, timestamps: false, follow: true, followList: true, ...JSON.parse(localStorage.getItem('settings')) };
+const toggles = ['timestamps', 'follow', 'followList'];
 const restarting = new Set();
 const current = () => decodeURIComponent(location.hash.slice(1));
 
@@ -41,7 +42,7 @@ async function refresh() {
     failure = e.message;
   }
   $('error').textContent = failure;
-  if (!name || settings.follow) timer = setTimeout(refresh, name ? 1000 : 5000);
+  if (name ? settings.follow : settings.followList) timer = setTimeout(refresh, name ? 1000 : 5000);
 }
 
 function show() {
@@ -92,16 +93,20 @@ function row(c) {
   const up = isUp(c);
   const stateClass = c.state === 'running' ? 'good' : isProblem(c) && !up ? 'bad' : 'warn';
   const healthClass = { healthy: 'good', unhealthy: 'bad', starting: 'warn' }[c.health] ?? 'none';
-  const busy = restarting.has(c.name);
+  const actions = $('actions').content.cloneNode(true);
+  const [logsLink, restartButton] = actions.children;
+  logsLink.href = `#${encodeURIComponent(c.name)}`;
+  logsLink.ariaLabel = `Logs for ${c.name}`;
+  restartButton.ariaLabel = `Restart ${c.name}`;
+  restartButton.disabled = restarting.has(c.name);
+  restartButton.addEventListener('click', () => restart(c.name));
   return el('tr', {},
     el('td', {}, el('div', { className: 'name' }, c.name), el('div', { className: 'image' }, c.image)),
     el('td', { className: stateClass }, up ? c.state : c.status),
     el('td', { className: up ? '' : 'none' }, up ? c.status.replace(/^Up | \(Paused\)$/g, '') : '—'),
     el('td', { className: healthClass }, c.health || '—'),
     el('td', {}, labels(c)),
-    el('td', {},
-      el('a', { className: 'button', href: `#${encodeURIComponent(c.name)}` }, 'Logs'),
-      el('button', { disabled: busy, onclick: () => restart(c.name) }, busy ? 'Restarting…' : 'Restart')));
+    el('td', {}, actions));
 }
 
 function labels(c) {
@@ -150,8 +155,7 @@ function download() {
 function apply() {
   localStorage.setItem('settings', JSON.stringify(settings));
   $('tail').value = settings.tail;
-  $('timestamps').ariaPressed = settings.timestamps;
-  $('follow').ariaPressed = settings.follow;
+  for (const key of toggles) $(key).ariaPressed = settings[key];
   $('output').classList.toggle('timestamps', settings.timestamps);
 }
 
@@ -164,8 +168,7 @@ function change(key, value) {
 if (![...$('tail').options].some((option) => Number(option.value) === settings.tail)) settings.tail = 200;
 apply();
 $('tail').addEventListener('change', () => change('tail', Number($('tail').value)));
-$('timestamps').addEventListener('click', () => change('timestamps', !settings.timestamps));
-$('follow').addEventListener('click', () => change('follow', !settings.follow));
+for (const key of toggles) $(key).addEventListener('click', () => change(key, !settings[key]));
 $('download').addEventListener('click', download);
 $('output').addEventListener('scroll', ({ target }) => {
   pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 20;

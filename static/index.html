@@ -15,6 +15,9 @@
   <header>
     <h1>Containers</h1>
     <span id="summary"></span>
+    <button id="followList" class="icon" title="Auto-update every 5 seconds" aria-label="Auto-update every 5 seconds">
+      <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9m0-5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5"/></svg>
+    </button>
   </header>
   <table>
     <thead>
@@ -22,6 +25,14 @@
     </thead>
     <tbody id="containers"></tbody>
   </table>
+  <template id="actions">
+    <a class="button icon" title="Logs">
+      <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zv5h5M9 13h6m-6 4h6"/></svg>
+    </a>
+    <button class="icon" title="Restart">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5m0-5v5h-5"/></svg>
+    </button>
+  </template>
 </main>
 
 <main id="logs" hidden>

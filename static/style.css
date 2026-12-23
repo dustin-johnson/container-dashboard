@@ -25,8 +25,9 @@ button, .button, select { font: inherit; padding: 3px 10px; border: 1px solid va
 button, .button { cursor: pointer; text-decoration: none; white-space: nowrap; }
 button:hover, .button:hover { border-color: var(--muted); }
 button:disabled { opacity: .5; cursor: default; }
-.toggle { display: inline-flex; padding: 5px 8px; color: var(--muted); }
-.toggle[aria-pressed=true] { background: var(--link); border-color: var(--link); color: var(--card); box-shadow: inset 0 2px 4px rgb(0 0 0 / .45); }
+.icon { display: inline-flex; padding: 5px 8px; }
+.icon[aria-pressed=false] { color: var(--muted); }
+.icon[aria-pressed=true] { background: var(--link); border-color: var(--link); color: var(--card); box-shadow: inset 0 2px 4px rgb(0 0 0 / .45); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 #error { margin: 0; padding: 8px 16px; background: var(--bad); color: light-dark(#ffffff, #111111); }
@@ -55,7 +56,6 @@ summary { cursor: pointer; width: fit-content; }
 @media (max-width: 760px) {
   main { padding: 10px; }
   header { gap: 8px 6px; }
-  header button { padding-inline: 7px; }
   #name { flex-basis: 60%; }
   thead { display: none; }
   table, tbody { display: block; }

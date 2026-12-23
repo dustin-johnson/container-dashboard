@@ -166,7 +166,6 @@ apply();
 $('tail').addEventListener('change', () => change('tail', Number($('tail').value)));
 $('timestamps').addEventListener('click', () => change('timestamps', !settings.timestamps));
 $('follow').addEventListener('click', () => change('follow', !settings.follow));
-$('refresh').addEventListener('click', refresh);
 $('download').addEventListener('click', download);
 $('output').addEventListener('scroll', ({ target }) => {
   pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 20;

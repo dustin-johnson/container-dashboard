@@ -12,6 +12,7 @@ const current = () => decodeURIComponent(location.hash.slice(1));
 
 let run = 0;
 let timer;
+let retries = 0;
 let listText = '';
 let lines = [];
 let pinned = true; // near the newest line, so keep following it
@@ -32,11 +33,17 @@ async function refresh() {
   try {
     const text = await api(name ? `/${encodeURIComponent(name)}/logs?tail=${settings.tail}` : '');
     if (id !== run) return;
+    retries = 0;
     if (name) renderLogs(text);
     else renderList(text);
   } catch (e) {
     if (id !== run) return;
-    failure = e.message;
+    if (e instanceof TypeError && retries < 3) { // no network yet, as when a phone wakes up
+      retries++;
+      timer = setTimeout(refresh, 1000);
+      return;
+    }
+    failure = e instanceof TypeError ? `Can't reach the server: ${e.message}` : e.message;
   }
   $('error').textContent = failure;
   if (name ? settings.follow : settings.followList) timer = setTimeout(refresh, name ? 1000 : 5000);

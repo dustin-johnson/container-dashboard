@@ -154,6 +154,7 @@ function apply() {
   $('tail').value = settings.tail;
   for (const key of toggles) $(key).ariaPressed = settings[key];
   $('output').classList.toggle('timestamps', settings.timestamps);
+  if (pinned) $('output').scrollTop = $('output').scrollHeight;
 }
 
 function change(key, value) {

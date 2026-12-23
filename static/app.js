@@ -5,7 +5,7 @@ const el = (tag, props, ...children) => {
   return node;
 };
 
-const settings = { tail: 200, timestamps: false, follow: true, labels: false, ...JSON.parse(localStorage.getItem('settings')) };
+const settings = { tail: 200, timestamps: false, follow: true, ...JSON.parse(localStorage.getItem('settings')) };
 const restarting = new Set();
 const current = () => decodeURIComponent(location.hash.slice(1));
 
@@ -13,6 +13,7 @@ let run = 0;
 let timer;
 let listText = '';
 let lines = [];
+let pinned = true;
 
 async function api(path, options) {
   const response = await fetch(`api/containers${path}`, { redirect: 'manual', ...options });
@@ -48,10 +49,10 @@ function show() {
   $('list').hidden = name !== '';
   $('logs').hidden = name === '';
   $('name').textContent = name;
-  $('restart').disabled = restarting.has(name);
   document.title = name || 'Containers';
   $('output').replaceChildren();
   lines = [];
+  pinned = true;
   listText = '';
   refresh();
 }
@@ -59,7 +60,6 @@ function show() {
 async function restart(name) {
   if (!confirm(`Restart ${name}?`)) return;
   const update = () => {
-    $('restart').disabled = restarting.has(current());
     listText = '';
     refresh();
   };
@@ -107,7 +107,7 @@ function row(c) {
 function labels(c) {
   const id = `labels-${c.name}`;
   const entries = Object.entries(c.labels ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  return el('details', { id, open: $(id)?.open ?? settings.labels },
+  return el('details', { id, open: $(id)?.open },
     el('summary', {}, `${entries.length} labels`),
     ...entries.map(([key, value]) => el('div', { className: 'label' }, `${key}=${value}`)));
 }
@@ -116,7 +116,6 @@ function renderLogs(text) {
   const output = $('output');
   const next = text.split('\n');
   if (next.at(-1) === '') next.pop();
-  const pinned = output.scrollHeight - output.scrollTop - output.clientHeight < 20;
 
   const from = lines.indexOf(next[0]);
   let keep = from < 0 ? 0 : lines.length - from;
@@ -128,27 +127,49 @@ function renderLogs(text) {
   if (pinned) output.scrollTop = output.scrollHeight;
 }
 
-function logLine(line) {
+function parseLine(line) {
   const [, time, message] = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3})\d*Z ?(.*)$/s.exec(line) ?? [, '', line];
   const text = message.replace(/\r$/, '').replace(/\x1b\[[\d;?]*[A-Za-z]/g, '');
   const local = time && `${new Date(`${time}Z`).toLocaleString('sv-SE')}${time.slice(19)}  `;
+  return { local, text };
+}
+
+function logLine(line) {
+  const { local, text } = parseLine(line);
   return el('div', {}, el('time', {}, local), text);
 }
 
-for (const [id, property] of [['tail', 'valueAsNumber'], ['timestamps', 'checked'], ['follow', 'checked'], ['labels', 'checked']]) {
-  const input = $(id);
-  input[property] = settings[id];
-  input.addEventListener('change', () => {
-    if (!input.reportValidity()) return;
-    settings[id] = input[property];
-    localStorage.setItem('settings', JSON.stringify(settings));
-    $('output').classList.toggle('timestamps', settings.timestamps);
-    if (id === 'labels') for (const details of document.querySelectorAll('details')) details.open = settings.labels;
-    else refresh();
-  });
+function download() {
+  const content = lines.map(parseLine).map(({ local, text }) => `${settings.timestamps ? local : ''}${text}\n`);
+  const url = URL.createObjectURL(new Blob(content, { type: 'text/plain' }));
+  const stamp = new Date().toLocaleString('sv-SE').replace(' ', '_').replaceAll(':', '-');
+  el('a', { href: url, download: `${current()}_${stamp}.log` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$('output').classList.toggle('timestamps', settings.timestamps);
+
+function apply() {
+  localStorage.setItem('settings', JSON.stringify(settings));
+  $('tail').value = settings.tail;
+  $('timestamps').ariaPressed = settings.timestamps;
+  $('follow').ariaPressed = settings.follow;
+  $('output').classList.toggle('timestamps', settings.timestamps);
+}
+
+function change(key, value) {
+  settings[key] = value;
+  apply();
+  refresh();
+}
+
+if (![...$('tail').options].some((option) => Number(option.value) === settings.tail)) settings.tail = 200;
+apply();
+$('tail').addEventListener('change', () => change('tail', Number($('tail').value)));
+$('timestamps').addEventListener('click', () => change('timestamps', !settings.timestamps));
+$('follow').addEventListener('click', () => change('follow', !settings.follow));
 $('refresh').addEventListener('click', refresh);
-$('restart').addEventListener('click', () => restart(current()));
+$('download').addEventListener('click', download);
+$('output').addEventListener('scroll', ({ target }) => {
+  pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 20;
+});
 addEventListener('hashchange', show);
 show();

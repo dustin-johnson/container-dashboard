@@ -31,12 +31,11 @@ type dockerError struct {
 func (e *dockerError) Error() string { return "docker: " + e.message }
 
 type container struct {
-	Name   string            `json:"name"`
-	Image  string            `json:"image"`
-	State  string            `json:"state"`
-	Status string            `json:"status"`
-	Health string            `json:"health"`
-	Labels map[string]string `json:"labels"`
+	Name   string `json:"name"`
+	Image  string `json:"image"`
+	State  string `json:"state"`
+	Status string `json:"status"`
+	Health string `json:"health"`
 }
 
 func newDocker(host string) (*docker, error) {
@@ -92,7 +91,6 @@ func (d *docker) list(ctx context.Context) ([]container, error) {
 	var raw []struct {
 		Names                []string
 		Image, State, Status string
-		Labels               map[string]string
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
 		return nil, err
@@ -103,7 +101,7 @@ func (d *docker) list(ctx context.Context) ([]container, error) {
 			continue
 		}
 		status, health := splitHealth(c.Status)
-		containers = append(containers, container{strings.TrimPrefix(c.Names[0], "/"), c.Image, c.State, status, health, c.Labels})
+		containers = append(containers, container{strings.TrimPrefix(c.Names[0], "/"), c.Image, c.State, status, health})
 	}
 	return containers, nil
 }

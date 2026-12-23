@@ -12,7 +12,7 @@ func fakeDocker(t *testing.T) http.Handler {
 	t.Helper()
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1.44/containers/json", func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `[{"Names":["/web"],"Image":"nginx","State":"running","Status":"Up 3 hours (healthy)","Labels":{"a":"b"}}]`)
+		io.WriteString(w, `[{"Names":["/web"],"Image":"nginx","State":"running","Status":"Up 3 hours (healthy)"}]`)
 	})
 	mux.HandleFunc("GET /v1.44/containers/web/logs", func(w http.ResponseWriter, r *http.Request) {
 		if r.FormValue("tail") != "5" || r.FormValue("timestamps") != "1" {
@@ -56,7 +56,7 @@ func TestAPI(t *testing.T) {
 		body               string
 	}{
 		{"GET", "/", "", 200, "<title>Containers</title>"},
-		{"GET", "/api/containers", "", 200, `[{"name":"web","image":"nginx","state":"running","status":"Up 3 hours","health":"healthy","labels":{"a":"b"}}]`},
+		{"GET", "/api/containers", "", 200, `[{"name":"web","image":"nginx","state":"running","status":"Up 3 hours","health":"healthy"}]`},
 		{"GET", "/api/containers/web/logs?tail=5", "", 200, "out\nerr\n"},
 		{"GET", "/api/containers/tty/logs?tail=5", "", 200, "raw\r\n"},
 		{"GET", "/api/containers/gone/logs?tail=5", "", 404, "No such container"},

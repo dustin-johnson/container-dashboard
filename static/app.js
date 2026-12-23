@@ -108,16 +108,7 @@ function row(c) {
     el('td', { className: stateClass }, up ? c.state : c.status),
     el('td', { className: up ? '' : 'none' }, up ? c.status.replace(/^Up | \(Paused\)$/g, '') : '—'),
     el('td', { className: healthClass }, c.health || '—'),
-    el('td', {}, labels(c)),
     el('td', {}, ...actions.children));
-}
-
-function labels(c) {
-  const id = `labels-${c.name}`;
-  const entries = Object.entries(c.labels ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  return el('details', { id, open: $(id)?.open },
-    el('summary', {}, `${entries.length} labels`),
-    ...entries.map(([key, value]) => el('div', { className: 'label' }, `${key}=${value}`)));
 }
 
 function renderLogs(text) {

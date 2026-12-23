@@ -177,4 +177,5 @@ $('output').addEventListener('scroll', ({ target }) => {
   pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 50;
 });
 addEventListener('hashchange', show);
+addEventListener('resize', apply);
 show();

@@ -14,7 +14,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 14px/1.4 system-ui, sans-serif; background: var(--page); color: var(--text); }
 main { flex: 1; min-height: 0; padding: 12px 16px; }
-#list { overflow: auto; }
+#list { overflow: auto; overflow-anchor: none; }
 #logs { display: flex; flex-direction: column; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 h1 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
@@ -30,7 +30,7 @@ button:disabled { opacity: .5; cursor: default; }
 .icon[aria-pressed=true] { background: var(--link); border-color: var(--link); color: var(--card); box-shadow: inset 0 2px 4px rgb(0 0 0 / .45); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-#error { margin: 0; padding: 8px 16px; background: var(--bad); color: light-dark(#ffffff, #111111); }
+#error { position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 1; width: fit-content; margin: 0 auto; padding: 8px 16px; border-radius: 6px; background: var(--bad); color: light-dark(#ffffff, #111111); }
 #error:empty { display: none; }
 
 table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); }
@@ -49,9 +49,9 @@ summary { cursor: pointer; width: fit-content; }
 .warn { color: var(--warn); }
 .bad { color: var(--bad); font-weight: 600; }
 
-#output { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#output { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/17px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 #output:empty::before { content: "No log output"; color: var(--muted); }
-#output div { min-height: 1.45em; }
+#output div { min-height: 17px; }
 #output time { display: none; color: var(--muted); }
 #output.timestamps time { display: inline; }
 

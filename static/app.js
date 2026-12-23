@@ -7,7 +7,7 @@ const el = (tag, props, ...children) => {
 
 const settings = { tail: 200, timestamps: false, follow: true, followList: true, ...JSON.parse(localStorage.getItem('settings')) };
 const toggles = ['timestamps', 'follow', 'followList'];
-const restarting = new Set();
+const busy = new Map(); // container name to the action under way
 const current = () => decodeURIComponent(location.hash.slice(1));
 
 let run = 0;
@@ -55,20 +55,20 @@ function show() {
   refresh();
 }
 
-async function restart(name) {
-  if (!confirm(`Restart ${name}?`)) return;
+async function act(name, action, title) {
+  if (action !== 'start' && !confirm(`${title} ${name}?`)) return;
   const update = () => {
     listText = '';
     refresh();
   };
-  restarting.add(name);
+  busy.set(name, action);
   update();
   try {
-    await api(`/${encodeURIComponent(name)}/restart`, { method: 'POST' });
+    await api(`/${encodeURIComponent(name)}/${action}`, { method: 'POST' });
   } catch (e) {
-    alert(`No confirmation that ${name} restarted: ${e.message}`);
+    alert(`Could not confirm "${action} ${name}": ${e.message}`);
   }
-  restarting.delete(name);
+  busy.delete(name);
   update();
 }
 
@@ -91,12 +91,18 @@ function row(c) {
   const stateClass = c.state === 'running' ? 'good' : isProblem(c) && !up ? 'bad' : 'warn';
   const healthClass = { healthy: 'good', unhealthy: 'bad', starting: 'warn' }[c.health] ?? 'none';
   const actions = $('actions').content.cloneNode(true);
-  const [logsLink, restartButton] = actions.children;
+  const logsLink = actions.firstElementChild;
+  const stopped = c.state === 'exited' || c.state === 'created';
+  actions.querySelector(`[data-action=${stopped ? 'stop' : 'start'}]`).remove();
   logsLink.href = `#${encodeURIComponent(c.name)}`;
   logsLink.ariaLabel = `Logs for ${c.name}`;
-  restartButton.ariaLabel = `Restart ${c.name}`;
-  restartButton.disabled = restarting.has(c.name);
-  restartButton.addEventListener('click', () => restart(c.name));
+  for (const button of actions.querySelectorAll('button')) {
+    const { action } = button.dataset;
+    button.ariaLabel = `${button.title} ${c.name}`;
+    button.ariaBusy = busy.get(c.name) === action;
+    button.disabled = busy.has(c.name);
+    button.addEventListener('click', () => act(c.name, action, button.title));
+  }
   return el('tr', {},
     el('td', {}, el('div', { className: 'name' }, c.name), el('div', { className: 'image' }, c.image)),
     el('td', { className: stateClass }, up ? c.state : c.status),

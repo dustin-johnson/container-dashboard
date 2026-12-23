@@ -93,19 +93,21 @@ func handler(d *docker) http.Handler {
 		logs.WriteTo(w)
 	})
 
-	mux.HandleFunc("POST /api/containers/{name}/restart", func(w http.ResponseWriter, r *http.Request) {
-		name := r.PathValue("name")
-		if !containerName.MatchString(name) {
-			http.Error(w, "invalid container name", http.StatusBadRequest)
-			return
-		}
-		log.Printf("restarting %s", name)
-		if err := d.restart(r.Context(), name); err != nil {
-			fail(w, err)
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
-	})
+	for _, action := range []string{"start", "stop", "restart"} {
+		mux.HandleFunc("POST /api/containers/{name}/"+action, func(w http.ResponseWriter, r *http.Request) {
+			name := r.PathValue("name")
+			if !containerName.MatchString(name) {
+				http.Error(w, "invalid container name", http.StatusBadRequest)
+				return
+			}
+			log.Printf("%s %s", action, name)
+			if err := d.act(r.Context(), name, action); err != nil {
+				fail(w, err)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		})
+	}
 
 	guarded := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

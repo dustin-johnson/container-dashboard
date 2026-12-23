@@ -32,7 +32,7 @@ services:
       - -allowGET=/_ping
       - -allowGET=/v1\.44/containers/json
       - -allowGET=/v1\.44/containers/[\w.-]+/logs
-      - -allowPOST=/v1\.44/containers/[\w.-]+/restart
+      - -allowPOST=/v1\.44/containers/[\w.-]+/(start|stop|restart)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:

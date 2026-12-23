@@ -29,7 +29,13 @@
     <a class="button icon" title="Logs">
       <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zv5h5M9 13h6m-6 4h6"/></svg>
     </a>
-    <button class="icon" title="Restart">
+    <button class="icon" title="Stop" data-action="stop">
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>
+    </button>
+    <button class="icon" title="Start" data-action="start">
+      <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+    </button>
+    <button class="icon" title="Restart" data-action="restart">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5m0-5v5h-5"/></svg>
     </button>
   </template>

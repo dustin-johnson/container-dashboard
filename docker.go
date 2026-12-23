@@ -65,7 +65,7 @@ func (d *docker) do(ctx context.Context, method, path string) (*http.Response, e
 	if err != nil {
 		return nil, err
 	}
-	if resp.StatusCode >= 300 {
+	if resp.StatusCode >= 400 { // 304 means already started or stopped
 		defer resp.Body.Close()
 		var body struct{ Message string }
 		json.NewDecoder(resp.Body).Decode(&body)
@@ -143,8 +143,8 @@ func demultiplex(w io.Writer, r io.Reader) error {
 	}
 }
 
-func (d *docker) restart(ctx context.Context, name string) error {
-	resp, err := d.do(ctx, http.MethodPost, apiVersion+"/containers/"+name+"/restart")
+func (d *docker) act(ctx context.Context, name, action string) error {
+	resp, err := d.do(ctx, http.MethodPost, apiVersion+"/containers/"+name+"/"+action)
 	if err != nil {
 		return err
 	}

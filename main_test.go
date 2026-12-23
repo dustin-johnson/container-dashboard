@@ -28,6 +28,12 @@ func fakeDocker(t *testing.T) http.Handler {
 	mux.HandleFunc("POST /v1.44/containers/web/restart", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
+	mux.HandleFunc("POST /v1.44/containers/web/stop", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /v1.44/containers/web/start", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotModified)
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		io.WriteString(w, `{"message":"No such container"}`)
@@ -60,7 +66,12 @@ func TestAPI(t *testing.T) {
 		{"GET", "/api/containers/web%2Fjson%3F/logs?tail=5", "", 400, "invalid"},
 		{"GET", "/api/containers/%2e%2e/logs?tail=5", "", 400, "invalid"},
 		{"POST", "/api/containers/web/restart", "same-origin", 204, ""},
+		{"POST", "/api/containers/web/stop", "same-origin", 204, ""},
+		{"POST", "/api/containers/web/start", "same-origin", 204, ""},
+		{"POST", "/api/containers/gone/start", "same-origin", 404, "No such container"},
+		{"POST", "/api/containers/web/kill", "same-origin", 405, ""},
 		{"POST", "/api/containers/web/restart", "cross-site", 403, "cross-origin"},
+		{"POST", "/api/containers/web/stop", "cross-site", 403, "cross-origin"},
 		{"POST", "/api/containers/web%2F..%2Fx/restart", "same-origin", 400, "invalid"},
 		{"GET", "/api/containers/web/restart", "", 404, ""},
 	} {

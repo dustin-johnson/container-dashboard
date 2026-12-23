@@ -38,9 +38,9 @@ th, td { padding: 6px 10px; text-align: left; vertical-align: top; border-bottom
 th { font-size: 12px; font-weight: 600; color: var(--muted); }
 td:last-child { white-space: nowrap; text-align: right; }
 td .icon { margin-left: 6px; vertical-align: middle; }
-td .icon:disabled svg { animation: spin 1s linear infinite; }
+td .icon[aria-busy=true] svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
-.name { font-weight: 600; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
 .image, .none, summary { color: var(--muted); }
 .image, .label, summary { font-size: 12px; overflow-wrap: anywhere; }
 .label { font-family: ui-monospace, Consolas, monospace; }
@@ -64,7 +64,7 @@ summary { cursor: pointer; width: fit-content; }
   table, tbody { display: block; }
   tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   td { padding: 0; border: 0; }
-  td:nth-child(1) { flex: 1 1 calc(100% - 120px); }
+  td:nth-child(1) { flex: 1 1 calc(100% - 170px); }
   td:nth-child(n+2):nth-child(-n+5) { order: 1; }
   td:nth-child(5) { flex-basis: 100%; }
   td:nth-child(3)::before { content: "up "; }

@@ -56,6 +56,8 @@ func TestAPI(t *testing.T) {
 		body               string
 	}{
 		{"GET", "/", "", 200, "<title>Containers</title>"},
+		{"GET", "/manifest.json", "", 200, "icon-512.png"},
+		{"GET", "/icon-512.png", "", 200, "PNG"},
 		{"GET", "/api/containers", "", 200, `[{"name":"web","image":"nginx","state":"running","status":"Up 3 hours","health":"healthy"}]`},
 		{"GET", "/api/containers/web/logs?tail=5", "", 200, "out\nerr\n"},
 		{"GET", "/api/containers/tty/logs?tail=5", "", 200, "raw\r\n"},

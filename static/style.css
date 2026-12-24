@@ -54,8 +54,9 @@ tr[data-hold] button:active { border-color: var(--fill); }
 .warn { color: var(--warn); }
 .bad { color: var(--bad); font-weight: 600; }
 
-#output { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/17px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-#output.nowrap { white-space: pre; }
+#output { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/17px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+#lines { white-space: pre-wrap; }
+#output.nowrap #lines { white-space: pre; }
 #lines:empty::before { content: "No log output"; color: var(--muted); }
 #lines div { min-height: 17px; }
 #output time { display: none; color: var(--muted); }

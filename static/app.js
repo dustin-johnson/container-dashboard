@@ -14,6 +14,8 @@ let run = 0;
 let timer;
 let retries = 0;
 let listText = '';
+let held = null; // row being held, or still showing its hint
+let hintTimer;
 let lines = [];
 let pinned = true; // near the newest line, so keep following it
 
@@ -59,11 +61,33 @@ function show() {
   lines = [];
   pinned = true;
   listText = '';
+  held = null;
   refresh();
 }
 
-async function act(name, action, title) {
-  if (action !== 'start' && !confirm(`${title} ${name}?`)) return;
+function press(tr, action) {
+  drop();
+  held = tr;
+  tr.dataset.hold = action;
+  tr.querySelector('.image').dataset.hint = `Hold to ${action}`;
+}
+
+function release() {
+  if (!held?.dataset.hold) return;
+  delete held.dataset.hold;
+  hintTimer = setTimeout(drop, 1200);
+}
+
+function drop() {
+  clearTimeout(hintTimer);
+  if (!held) return;
+  delete held.dataset.hold;
+  delete held.querySelector('.image').dataset.hint;
+  held = null;
+  refresh();
+}
+
+async function act(name, action) {
   const update = () => {
     listText = '';
     refresh();
@@ -83,7 +107,7 @@ const isUp = (c) => c.state === 'running' || c.state === 'paused';
 const isProblem = (c) => c.health === 'unhealthy' || !(isUp(c) || c.state === 'created' || c.status.startsWith('Exited (0)'));
 
 function renderList(text) {
-  if (text === listText) return;
+  if (text === listText || held) return;
   listText = text;
   const containers = JSON.parse(text).sort((a, b) => isProblem(b) - isProblem(a) || a.name.localeCompare(b.name));
   const up = containers.filter(isUp).length;
@@ -94,6 +118,7 @@ function renderList(text) {
 }
 
 function row(c) {
+  const tr = el('tr');
   const up = isUp(c);
   const stateClass = c.state === 'running' ? 'good' : isProblem(c) && !up ? 'bad' : 'warn';
   const healthClass = { healthy: 'good', unhealthy: 'bad', starting: 'warn' }[c.health] ?? 'none';
@@ -108,14 +133,24 @@ function row(c) {
     button.ariaLabel = `${button.title} ${c.name}`;
     button.ariaBusy = busy.get(c.name) === action;
     button.disabled = busy.has(c.name);
-    button.addEventListener('click', () => act(c.name, action, button.title));
+    button.addEventListener('pointerdown', (e) => { if (e.button === 0) press(tr, action); });
+    button.addEventListener('keydown', (e) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) press(tr, action); });
+    for (const type of ['pointerup', 'pointerleave', 'keyup']) button.addEventListener(type, release);
+    button.addEventListener('pointercancel', drop);
+    button.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  return el('tr', {},
+  tr.append(
     el('td', {}, el('div', { className: 'name' }, c.name), el('div', { className: 'image' }, c.image)),
     el('td', { className: stateClass }, up ? c.state : c.status),
     el('td', { className: up ? '' : 'none' }, up ? c.status.replace(/^Up | \(Paused\)$/g, '') : '—'),
     el('td', { className: healthClass }, c.health || '—'),
     el('td', {}, ...actions.children));
+  tr.addEventListener('animationend', () => {
+    const { hold } = tr.dataset;
+    drop();
+    act(c.name, hold);
+  });
+  return tr;
 }
 
 function renderLogs(text) {

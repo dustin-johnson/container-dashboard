@@ -37,12 +37,19 @@ table { width: 100%; border-collapse: collapse; background: var(--card); border:
 th, td { padding: 6px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 th { font-size: 12px; font-weight: 600; color: var(--muted); }
 td:last-child { white-space: nowrap; text-align: right; }
-td .icon { margin-left: 6px; vertical-align: middle; }
+td .icon { margin-left: 6px; vertical-align: middle; touch-action: pan-y; user-select: none; }
 td .icon[aria-busy=true] svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
+tr[data-hold] { --fill: var(--link); background: linear-gradient(color-mix(in srgb, var(--fill) 30%, transparent) 0 0) no-repeat; animation: hold .5s linear; }
+tr[data-hold=stop] { --fill: var(--bad); }
+tr[data-hold=start] { --fill: var(--good); }
+tr[data-hold] button:active { border-color: var(--fill); }
+@keyframes hold { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .name { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .image, .none { color: var(--muted); }
 .image { font-size: 12px; overflow-wrap: anywhere; }
+.image[data-hint] { position: relative; color: transparent; }
+.image[data-hint]::after { content: attr(data-hint); position: absolute; top: 0; left: 0; color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .good { color: var(--good); }
 .warn { color: var(--warn); }
 .bad { color: var(--bad); font-weight: 600; }

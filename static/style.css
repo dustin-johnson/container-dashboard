@@ -56,10 +56,14 @@ tr[data-hold] button:active { border-color: var(--fill); }
 
 #output { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; background: var(--card); border: 1px solid var(--border); font: 12px/17px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 #output.nowrap { white-space: pre; }
-#output:empty::before { content: "No log output"; color: var(--muted); }
-#output div { min-height: 17px; }
+#lines:empty::before { content: "No log output"; color: var(--muted); }
+#lines div { min-height: 17px; }
 #output time { display: none; color: var(--muted); }
 #output.timestamps time { display: inline; }
+#dock { position: sticky; bottom: 0; left: 0; height: 0; }
+#jump { position: absolute; right: 2px; bottom: 4px; padding: 14px; border: 0; border-radius: 50%; background: var(--link); color: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / .4); transition: opacity .15s, visibility .15s; }
+#jump.off { opacity: 0; visibility: hidden; }
+#jump svg { display: block; width: 20px; height: 20px; }
 
 @media (max-width: 760px) {
   main { padding: 10px; }

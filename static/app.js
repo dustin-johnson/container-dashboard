@@ -18,6 +18,9 @@ let held = null; // row being held, or still showing its hint
 let hintTimer;
 let lines = [];
 let pinned = true; // near the newest line, so keep following it
+let down = false; // last scrolled towards the newest line
+let mark = null; // a line and where it was, to tell scrolling from old lines being dropped
+let markTop = 0;
 
 async function api(path, options) {
   const response = await fetch(`api/containers${path}`, { redirect: 'manual', ...options });
@@ -57,7 +60,7 @@ function show() {
   $('logs').hidden = name === '';
   $('name').textContent = name;
   document.title = name || 'Containers';
-  $('output').replaceChildren();
+  $('lines').replaceChildren();
   lines = [];
   pinned = true;
   listText = '';
@@ -154,18 +157,37 @@ function row(c) {
 }
 
 function renderLogs(text) {
-  const output = $('output');
   const next = text.split('\n');
   if (next.at(-1) === '') next.pop();
 
   const from = lines.indexOf(next[0]);
   let keep = from < 0 ? 0 : lines.length - from;
   if (!lines.slice(lines.length - keep).every((line, i) => line === next[i])) keep = 0;
-  for (let i = lines.length - keep; i > 0; i--) output.firstChild.remove();
-  output.append(...next.slice(keep).map(logLine));
+  for (let i = lines.length - keep; i > 0; i--) $('lines').firstChild.remove();
+  $('lines').append(...next.slice(keep).map(logLine));
   lines = next;
 
-  if (pinned) output.scrollTop = output.scrollHeight;
+  if (pinned) toEnd();
+  showJump();
+}
+
+function toEnd() {
+  pinned = true;
+  mark = null;
+  $('output').scrollTop = $('output').scrollHeight;
+}
+
+const fromEnd = () => $('output').scrollHeight - $('output').scrollTop - $('output').clientHeight;
+const showJump = () => $('jump').classList.toggle('off', !down || fromEnd() < $('output').clientHeight);
+
+function scrolled() {
+  const top = mark?.isConnected ? mark.getBoundingClientRect().top : markTop;
+  pinned = fromEnd() < 50;
+  if (pinned) down = false;
+  else if (Math.abs(top - markTop) > 1) down = top < markTop;
+  mark = $('lines').lastChild;
+  markTop = mark?.getBoundingClientRect().top;
+  showJump();
 }
 
 function parseLine(line) {
@@ -194,7 +216,8 @@ function apply() {
   for (const key of toggles) $(key).ariaPressed = settings[key];
   $('output').classList.toggle('timestamps', settings.timestamps);
   $('output').classList.toggle('nowrap', !settings.wrap);
-  if (pinned) $('output').scrollTop = $('output').scrollHeight;
+  mark = null;
+  if (pinned) toEnd();
 }
 
 function change(key, value) {
@@ -208,9 +231,8 @@ apply();
 $('tail').addEventListener('change', () => change('tail', Number($('tail').value)));
 for (const key of toggles) $(key).addEventListener('click', () => change(key, !settings[key]));
 $('download').addEventListener('click', download);
-$('output').addEventListener('scroll', ({ target }) => {
-  pinned = target.scrollHeight - target.scrollTop - target.clientHeight < 50;
-});
+$('output').addEventListener('scroll', scrolled);
+for (const type of ['click', 'pointerup']) $('jump').addEventListener(type, toEnd); // a tap that stops a gliding list isn't a click
 addEventListener('hashchange', show);
 addEventListener('resize', apply);
 show();
